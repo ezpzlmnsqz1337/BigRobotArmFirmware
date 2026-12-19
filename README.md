@@ -86,7 +86,7 @@ The native test environment currently exercises pure helper code without pulling
 - `G0 Ba Sb Ec WRd We` where *a,b,c,d,e* are absolute steps to go to for each angle
 
 ## Home
-- `G28` moves all motors in 0 position
+- `G28` moves all five axes to step position 0 and sets the gripper position to 40
 
 ## Reset positions
 - `G92` sets current position of the motors to 0
@@ -94,22 +94,22 @@ The native test environment currently exercises pure helper code without pulling
 ## Speed
 - `M203 Ba Sb Ec WRd We` where *a,b,c,d,e* are speed multipliers for each motor
 - speed multiplier can be set from 1 to 500
-- by default each motor has speed multiplier 100
+- by default the base motor starts at multiplier 200 and the other four motors at multiplier 100
 - the given value is divided by 100, so that 100 multiplier is actually 1 (this is done to avoid sending floats over Serial, probably unnecessary)
 
 ## Accel
 - `M201 Ba Sb Ec WRd We` where *a,b,c,d,e* are acceleration multipliers for each motor
 - acceleration multiplier can be set from 1 to 500
-- by default each motor has acceleration multiplier 100
+- by default the base motor starts at acceleration multiplier 200 and the other four motors at multiplier 100
 - the given value is divided by 100, so that 100 multiplier is actually 1 (this is done to avoid sending floats over Serial, probably unnecessary)
 
 ## Gripper
 - `G1 Ex Py` where *x* can be 0 to disable gripper, 1 to enable gripper and *y* is the servo position, clamped to the mechanical range 40 to 150
 
 ## Queue
-- `Q0 Ba Sb Ec WRd We` enqueues an absolute move and responds with `BigRobotArm::QUEUED-TO` and the target position, or `BigRobotArm::QUEUE-FULL` when the queue is full
+- `Q0 Ba Sb Ec WRd We` enqueues an absolute move (capacity 4 moves) and responds with `BigRobotArm::QUEUED-TO` and the target position, or `BigRobotArm::QUEUE-FULL` when the queue is full
 - `QFLUSH` runs all queued moves to completion and responds with `BigRobotArm::QUEUE-DRAINED`
-- `QCLEAR` discards all queued moves and responds with `BigRobotArm::QUEUE-CLEARED`
+- `QCLEAR` discards all pending queued moves (an active move continues) and responds with `BigRobotArm::QUEUE-CLEARED`
 
 ## Sync motors
 - `S0` or `S1` where 0 does not synchronize motor movement and 1 synchronizes motor movement
@@ -121,7 +121,7 @@ The native test environment currently exercises pure helper code without pulling
 
 ## Composite command (sequences)
 # Begin
-- `BEGIN Ix` after this command any command sent will be added to buffer to be executed when #End command is received. *x* is number of repetitions of the sequence, from 1 to 20. A second `BEGIN` before `END` is rejected.
+- `BEGIN Ix` starts a sequence buffer; subsequent arm commands are buffered (up to 20 commands) and executed when `#End` is received. *x* is number of repetitions of the sequence, from 1 to 20. A second `BEGIN` before `END` is rejected; `Q0`, `QFLUSH` and `QCLEAR` still act immediately.
 
 # End
 - `END` starts execution of commands in buffer for number of iterations set after the #Begin command.
